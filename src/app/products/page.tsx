@@ -1,15 +1,4 @@
-export default function ProductList() {
-    return(
-    < div className="flex  justify-center bg-red-400">
-        <div className="flex justify-center ">
-         <p className="text-4xl font-extrabold text-gray-900 dark:text-white">Our Best Seller</p>
-          <div className="bg-">Our Best Seller</div>
-
-         </div>
-     </div>
-     
-
-
-    )
-    
-  }
+import {Suspense} from 'react';
+import {CatalogView} from '@/components/store/catalog-view';
+export const metadata={title:'Shop'};
+export default function Products(){return <Suspense fallback={<div className="shell page">Loading products…</div>}><CatalogView/></Suspense>}

@@ -1,7 +1,3 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-    images: {
-        domains: ['i.ytimg.com'], // ✅ Add your image host domain here
-      },
-};
+const nextConfig = { reactStrictMode: true };
 export default nextConfig;
