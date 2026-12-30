@@ -1,15 +1,10 @@
-export default function ProductList() {
-    return(
-    < div className="flex  justify-center bg-red-400">
-        <div className="flex justify-center ">
-         <p className="text-4xl font-extrabold text-gray-900 dark:text-white">Our Best Seller</p>
-          <div className="bg-">Our Best Seller</div>
+import {Suspense} from 'react';
+import {CatalogView} from '@/components/store/catalog-view';
 
-         </div>
-     </div>
-     
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 
 
-    )
-    
-  }
+export const metadata={title:'Shop'};
+export default function Products(){return <Suspense fallback={<div className="shell page">Loading products…</div>}><CatalogView/></Suspense>}

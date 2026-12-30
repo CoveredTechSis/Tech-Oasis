@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tech Oasis
 
-## Getting Started
+A workspace-accessories storefront and consultation platform rebuilt from the original Next.js project. Products span ergonomic seating, mechanical keyboards, mouse devices, lighting, creator equipment, gaming and desk accessories.
 
-First, run the development server:
+## Run locally
 
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit http://localhost:3000. The storefront defaults to a clearly labelled demo mode: product images are illustrative, pricing and delivery fees are sample values, simulated checkout does not charge money, and demo consultation requests are not transmitted.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features and architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js App Router, TypeScript, React and CSS design tokens.
+- Shared typed catalogue, category filters, search, sorting and dynamic detail routes.
+- React Context cart with localStorage persistence, quantity controls and calculated totals.
+- Validated guest checkout, server-calculated prices and shipping.
+- Paystack hosted checkout, server-side transaction verification and signed webhook.
+- Consultation forms with server validation and Supabase persistence.
+- Responsive layouts; accessible labels, keyboard focus, reduced motion support.
 
-## Learn More
+## Enable payment and real consultation requests
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
+2. Copy `.env.example` to `.env.local` (never commit credentials). Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Only use server-only keys.
+3. Set PAYSTACK_SECRET_KEY to a Paystack **test** secret. Set APP_URL to your trusted public deployment URL (local test callback is possible, webhook requires public HTTPS).
+4. Configure the Paystack webhook URL: `https://your-domain/api/paystack/webhook`.
+5. Test an actual Paystack test payment, verify that the order transitions from pending to paid in Supabase, and confirm a consultation row is saved. The server checks payment amount, currency and reference. Never fulfill an unverified order.
+6. Before live launch, replace sample products, specifications, images, delivery rules and prices with actual inventory; add privacy/returns/shipping policies, rate limiting/abuse protection, inventory controls and customer order notifications. Set STORE_DEMO_MODE=false. Only switch to a live secret after end-to-end acceptance testing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Orders and requests can be viewed in the Supabase dashboard; a custom admin interface is not included. Keys are never sent to the browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verification
 
-## Deploy on Vercel
+```sh
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Visual direction
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Quality: a considered, useful workspace retailer with editorial photography, clear commerce controls and a tidy design process. Jost gives the headings a geometric product-design character; IBM Plex Sans gives forms and prices a practical, readable rhythm. The cool palette uses neutral white/gray, ink and a restrained forest accent. Product photography is AI-generated illustrative imagery, not verified supplier photos. Original project lifestyle photography is retained; verify its usage rights before public commercial use.
+
+## Publish to existing GitHub repository
+
+The uploaded ZIP is a source snapshot, not a clone with repository history. Do not push it as an unrelated Git root. Clone the real repository on your machine, create a feature branch, copy the rebuilt project files into that clone (excluding node_modules, .next and .git), review the diff, commit and push the new branch. Merge via pull request only after review. Vercel can redeploy the updated production branch.
+
+### Browser smoke test (demo mode)
+
+```sh
+npx playwright install chromium
+# In one terminal: npm run dev
+# In another terminal:
+npm run test:e2e
+```
+
+The smoke test covers desktop/mobile overflow, category filtering, search, product details, cart quantity and reload persistence, demo checkout, demo consultation, invalid cart rejection, and a disabled webhook without credentials. Use a fresh demo environment with no database/payment keys. Actual Paystack transactions and database writes require testing with your own credentials.

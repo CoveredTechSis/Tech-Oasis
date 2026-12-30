@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base=process.env.TEST_BASE_URL||'http://localhost:3000';
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const p=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(base);await p.waitForLoadState('networkidle');
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),1440);
+ await p.getByRole('link',{name:'Shop the collection'}).click();
+ await p.getByRole('button',{name:'Ergonomics',exact:true}).click();await p.getByText('1 product',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'All products',exact:true}).click();await p.getByText('9 products',{exact:true}).waitFor();
+ await p.getByRole('textbox',{name:'Search products',exact:true}).fill('Form 75');await p.getByText('1 product',{exact:true}).waitFor();await p.getByRole('link',{name:'Form 75 mechanical keyboard',exact:true}).click();await p.getByRole('heading',{name:'Form 75 mechanical keyboard'}).waitFor();
+ await p.getByRole('button',{name:'Increase quantity'}).click();await p.getByRole('button',{name:/Add to cart/}).click();await p.getByRole('link',{name:'Cart, 2 items'}).click();
+ await p.getByRole('heading',{name:'Your cart.'}).waitFor();await p.reload();await p.getByText('₦137,000',{exact:true}).first().waitFor();
+ await p.getByRole('link',{name:'Continue to checkout'}).click();await p.getByLabel('Full name').fill('Demo Customer');await p.getByLabel('Email address').fill('demo@example.com');await p.getByLabel('Phone number').fill('08012345678');await p.getByLabel('Street address').fill('Demo Street');await p.getByLabel('City').fill('Lagos');await p.getByRole('button',{name:'Place demo order'}).click();await p.getByRole('heading',{name:'Demo order complete.'}).waitFor();
+ await p.goto(base+'/consultation');await p.getByLabel('Full name').fill('Demo Client');await p.getByLabel('Email address').fill('demo@example.com');await p.getByLabel('Phone number').fill('08012345678');await p.getByLabel('What are you designing?').selectOption('Content studio');await p.getByLabel('Location').fill('Lagos');await p.getByLabel('Estimated budget').selectOption('Not decided');await p.getByLabel('Project details').fill('A small studio with good audio and lighting.');await p.getByRole('button',{name:'Try demo consultation'}).click();await p.getByRole('heading',{name:'Demo request complete.'}).waitFor();
+ await p.setViewportSize({width:390,height:844});await p.goto(base);await p.waitForLoadState('networkidle');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+ await p.getByRole('button',{name:'Open menu'}).click();await p.getByRole('navigation').getByRole('link',{name:'Shop',exact:true}).click();await p.getByRole('heading',{name:'Shop workspace essentials.'}).waitFor();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+ const bad=await p.request.post(base+'/api/checkout',{data:{items:[{id:'invalid',quantity:1}]}});assert.equal(bad.status(),400);
+ const signed=await p.request.post(base+'/api/paystack/webhook',{data:{}});assert.equal(signed.status(),503);
+ assert.deepEqual(errors,[]);console.log('PASS: desktop and mobile layout, category filter, search, detail page, cart quantity and persistence, demo checkout, consultation, invalid cart rejection, webhook disabled without credentials, no browser JS errors.');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});
