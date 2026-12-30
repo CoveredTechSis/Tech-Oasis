@@ -3,6 +3,12 @@ import Image from 'next/image';
 import {ArrowRight,ArrowUpRight,Truck,ShieldCheck,Headphones} from 'lucide-react';
 import {categories,products} from '@/lib/catalog';
 import {ProductCard} from '@/components/store/product-card';
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+
+
 export default function Home(){return <>
  <section className="hero shell"><div className="hero-copy"><h1>Make space<br/>for better <em>work.</em></h1><p>Ergonomic furniture, desk essentials and creator gear for a workspace that feels like yours.</p><Link className="button" href="/products">Shop the collection <ArrowRight size={19}/></Link><Link className="text-link" href="/consultation">Plan your setup <ArrowUpRight size={17}/></Link></div><div className="hero-image"><Image src="/image/ecommerce1.jpg" alt="A thoughtfully arranged workstation with screens, keyboard and desk lighting" fill priority sizes="(max-width: 760px) 100vw, 58vw"/></div></section>
  <div className="shell benefits"><div><Truck size={23}/><span>Delivery across Nigeria</span></div><div><ShieldCheck size={23}/><span>Paystack checkout</span></div><div><Headphones size={23}/><span>Personal setup advice</span></div></div>
